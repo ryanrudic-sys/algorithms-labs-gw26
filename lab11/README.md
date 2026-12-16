@@ -101,11 +101,12 @@ skipping the item, the value for taking it, and the resulting cell value.
 
 | Cell | Skip | Take | Result |
 |---|---|---|---|
-| `dp[2][5]` | TODO | TODO | TODO |
-| `dp[2][10]` | TODO | TODO | TODO |
-| `dp[3][10]` | TODO | TODO | TODO |
+| `dp[2][5]` | 0 | 20 + 0 = 20 | 20 |
+| `dp[2][10]` | 30 | 20 + 0 = 20 | 30 |
+| `dp[3][10]` | 30 | 20 + 20 = 40 | 40 |
 
 Which items produce the final answer? Give their total weight and value.
+Items 2 and 3. Total weight of 10 and total value of 40. 
 
 **TODO**
 
@@ -144,17 +145,24 @@ Keep all inputs unchanged.
     and `W`. Give the traceback time separately.
 
     **TODO**
+    Building the table takes O(nW) time and space. Traceback takes O(n)
+    time. 
 
 2.  A positive capacity stored in `b` binary bits can be as large as
     `2^b - 1`. Why is the table algorithm called *pseudo-polynomial*? What
     happens to its number of columns as `b` grows?
 
     **TODO**
+    The running time depends on the value of W rather that its bit 
+    length. The number of columns can reach 2^b, which is exponential 
+    in b.
 
 3.  Memoization would instead start at `dp[n][W]` and save only the cells
     that the recursion reaches. Give one advantage of each approach.
 
     **TODO**
+    Memoization avoids computing unnecessary cells. Tabulation avoids
+    recursive call overhead and uses a predictable fill order.
 
 ---
 
@@ -228,7 +236,16 @@ provided so you can focus on the traceback.
 made, and any character recorded. Stop when either index reaches zero.
 Give the final subsequence. Explain the move from `(3, 4)` using the two
 neighboring values.
-
+Cell     Move       Recorded
+(4,5)    Diagonal   B
+(3,4)    Left       -
+(3,3)    Diagonal   C
+(2,2)    Left       -
+(2,1)    Diagonal   B
+(1,0)    Stop       -
+At (3,4), the upper value is 1 and the left value is 2, so you move
+left. Reversing the recorded letters gives BCB
+  
 **TODO**
 
 ### 2.2 Implementation and analysis
@@ -245,11 +262,14 @@ Empty input strings are valid and have an empty LCS. Keep inputs unchanged.
     bounds and the traceback time.
 
     **TODO**
+    Building the table takes O(mn) time and space. Traceback takes
+    O(m + n) time. 
 
 2.  If we only needed the length, which rows would we need to keep while
     computing a new row?
 
     **TODO**
+    Only the previosu row and the current row are needed. 
 
 ---
 
@@ -321,14 +341,16 @@ Use the lecture network with `s = 0`, `A = 1`, `B = 2`, and `t = 3`:
 | Round | Path | Bottleneck | Total flow |
 |---|---|---|---|
 | 1 | `s -> A -> t` | 7 | 7 |
-| 2 | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO |
+| 2 | `s -> B -> t` | 8 | 15 |
+| 3 | `s -> A -> B -> t` | 2 | 17 |
 
 After round 3, BFS cannot reach `t`. Which vertices can it reach? Use them
 as `S`. List the edges from `S` to `T` and add their capacities. How does
 this compare with the total flow?
 
 **TODO**
+S = s, A, B, T = t. The crossing edges are A -> t(7) and B -> t(10).
+The cut capacity is 17, equal to the maximum flow. 
 
 ### 3.2 Implementation and analysis
 
@@ -342,6 +364,9 @@ flow matrix. Keep `capacity` unchanged.
     backward edges?
 
     **TODO**
+    Backward edges allow previous flow to be canceled and rerouted.
+    Without them, the algorithm could get stuck before reaching
+    the maximum flow.
 
 2.  Consider the diamond network with `s -> A`, `s -> B`, `A -> t`, and
     `B -> t`, each with capacity `C`, plus `A -> B` with capacity 1. How
@@ -349,11 +374,17 @@ flow matrix. Keep `capacity` unchanged.
     augmenting path take `2C` rounds?
 
     **TODO**
+    Edmond-Karps takes two rounds, sending C units along each shortest
+    path. Arbitrary path selection could alternate between paths using
+    the middle edge and its reverse, sending only one unit per round
+    for 2C rounds.
 
 3.  Edmonds–Karp performs `O(VE)` rounds, and each call to `bfs_path` may
     scan the whole matrix. Give the total running time.
 
     **TODO**
+    Each BFS takes O(V^2) time using the matrix. With O(VE) rounds, 
+    the total running time is O(V^3E).
 
 ---
 
